@@ -1,0 +1,108 @@
+CONFIG_IDF_TARGET="esp32p4"
+
+# This unit's eFuse reads P4 revision v1.3 (2026-11-05). ESP-IDF treats pre-v3 and v3 images as
+# mutually exclusive, and the bootloader refuses a mismatch.
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=y
+CONFIG_ESP32P4_REV_MIN_100=y
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_360=y
+
+# 16 MB flash, 32 MB PSRAM at 200 MHz (200 MHz is flagged experimental by ESP-IDF; M5 ships it).
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_SPEED_200M=y
+# Lets large buffers that only one app uses sit in PSRAM, instead of costing every app internal RAM.
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# Every app switch is a reboot, and testing 32 MB takes about 430 ms of black screen each time.
+CONFIG_SPIRAM_MEMTEST=n
+# Code runs from PSRAM, so a flash write (settings, coredump) cannot stall audio or MIDI.
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
+
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=12288
+
+# USB-C stays USB-Serial-JTAG (console + flashing) unless an app takes it for USB-MIDI.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Same crash evidence and stack checks as the e-paper boards.
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
+CONFIG_ESP_COREDUMP_CHECKSUM_SHA256=y
+CONFIG_ESP_COREDUMP_STACK_SIZE=4096
+CONFIG_ESP_COREDUMP_MAX_TASKS_NUM=32
+CONFIG_ESP_COREDUMP_FLASH_NO_OVERWRITE=y
+CONFIG_ESP_COREDUMP_CHECK_BOOT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=15
+CONFIG_COMPILER_STACK_CHECK_MODE_STRONG=y
+CONFIG_FREERTOS_WATCHPOINT_END_OF_STACK=y
+CONFIG_HEAP_POISONING_LIGHT=y
+CONFIG_ESP_SYSTEM_PANIC_REBOOT_DELAY_SECONDS=2
+
+# LVGL (same 9.x line as the RP2350 UIs): allocate through the C library so it reaches PSRAM.
+CONFIG_LV_CONF_SKIP=y
+CONFIG_LV_COLOR_DEPTH_16=y
+CONFIG_LV_USE_CLIB_MALLOC=y
+CONFIG_LV_USE_CLIB_STRING=y
+CONFIG_LV_USE_CLIB_SPRINTF=y
+CONFIG_LV_DEF_REFR_PERIOD=16
+CONFIG_LV_BUILD_EXAMPLES=n
+CONFIG_LV_BUILD_DEMOS=n
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_28=y
+CONFIG_LV_FONT_MONTSERRAT_48=y
+# Rotated flushes (the panel is natively portrait) go through the P4's 2D accelerator.
+CONFIG_LVGL_PORT_ENABLE_PPA=y
+
+# USB-C as a device: composite USB device, CDC console + USB-MIDI, as on the RP2350. TX FIFO matches
+# its 2 KB, which holds the console's longest burst (help) without waiting on the host.
+CONFIG_TINYUSB_CDC_ENABLED=y
+CONFIG_TINYUSB_CDC_TX_BUFSIZE=2048
+CONFIG_TINYUSB_MIDI_COUNT=1
+# As in the RP2350 UIs' lv_conf.h: theme widgets repaint only what changed, once. An app's MIDI work can
+# share the LVGL task with redraws, so animated presses would also delay it.
+CONFIG_LV_THEME_DEFAULT_GROW=n
+CONFIG_LV_THEME_DEFAULT_TRANSITION_TIME=0
+
+# PHOTON Host: Bluetooth LE MIDI. NimBLE runs here and the controller is the stock C6, over esp-hosted's
+# HCI on SDIO. Peripheral only, one connection. Pools go to PSRAM and exist only once host_ble_start() runs.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_CONTROLLER_DISABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_TRANSPORT_UART=n
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
+CONFIG_BT_NIMBLE_ATT_PREFERRED_MTU=247
+# INFO would log two lines for every notify, on the same USB-C port as the MIDI.
+CONFIG_BT_NIMBLE_LOG_LEVEL_WARNING=y
+# Keys from a central that does pair stay across reboots, which Apple asks for. Nothing is written otherwise.
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+# Hosted 1.x takes the slave choice from esp_wifi_remote's Kconfig. No Wi-Fi is started. Pins and 40 MHz as
+# in M5's factory sdkconfig, which is known to reach this unit's C6 (M5's factory boot log).
+CONFIG_SLAVE_IDF_TARGET_ESP32C6=y
+CONFIG_ESP_WIFI_REMOTE_LIBRARY_HOSTED=y
+# Its default selects power-management code into IRAM in every app, for Wi-Fi sleep that never runs here.
+CONFIG_WIFI_RMT_SLP_IRAM_OPT=n
+CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE=y
+CONFIG_ESP_HOSTED_SDIO_4_BIT_BUS=y
+CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=40000
+CONFIG_ESP_HOSTED_SDIO_RESET_ACTIVE_LOW=y
+CONFIG_ESP_HOSTED_SDIO_GPIO_RESET_SLAVE=15
+CONFIG_ESP_HOSTED_SDIO_PIN_CMD=13
+CONFIG_ESP_HOSTED_SDIO_PIN_CLK=12
+CONFIG_ESP_HOSTED_SDIO_PIN_D0=11
+CONFIG_ESP_HOSTED_SDIO_PRIV_PIN_D1_4BIT_BUS=10
+CONFIG_ESP_HOSTED_SDIO_PIN_D2=9
+CONFIG_ESP_HOSTED_SDIO_PIN_D3=8
+CONFIG_ESP_HOSTED_ENABLE_BT_NIMBLE=y
+CONFIG_ESP_HOSTED_NIMBLE_HCI_VHCI=y

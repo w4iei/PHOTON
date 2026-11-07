@@ -44,6 +44,9 @@ Build and flash instructions: `firmware/README.md`.
 ## Hardware
 See `hardware/README.md` for board-specific notes and layout sources.
 
+## Tab5 Host
+An [M5Stack Tab5](https://docs.m5stack.com/en/core/Tab5) (kit K145) can host a PHOTON instrument. It shows the keys as they move, calibrates PHOTON from its touch screen, and sends PHOTON's MIDI to a computer over USB or Bluetooth. See [`tab5_host/README.md`](tab5_host/README.md).
+
 ## Getting Started
 **Hardware**
 - PHOTON module(s)
@@ -59,9 +62,10 @@ See `hardware/README.md` for board-specific notes and layout sources.
 ## Build & Flash
 1. A new board arrives with empty flash, so it comes up in BOOTSEL on its own: connect via USB-C and copy `photon.uf2` to the mounted `RP2350` drive. The same image runs every board.
 2. On each sensor board, set its bus id once via the USB console (`setid N`); in an instrument without a main board, also `master on` on each (see `firmware/README.md`).
-3. Calibrate. Two ways:
+3. Calibrate. Three ways:
    - **One board, on its own USB console:** `r` clears that board's table and starts learning; play every key it covers once, one at a time, with a normal full stroke; `s` freezes the table and saves it (`x` aborts without saving).
    - **The whole instrument, from the bridge console:** `cal reset` clears every sensor board and starts learning on all of them; play every key on every manual; `cal save` then stores each board's table in its own flash. To redo a single board without disturbing the others, give its bus id: `cal reset <id>`, play that board's keys, `cal save <id>`.
+   - **The whole instrument, from a Tab5 running PHOTON Host:** Settings, then Calibrate, shows the bridge's calibration view on the touch screen, with Reset and Save buttons for the same two commands (see [`tab5_host/README.md`](tab5_host/README.md#calibration)).
 
    Calibration and configuration persist in flash and survive reflashing; only `cal reset`, `r` and `setid` clear them.
 4. Boards already running PHOTON reflash over USB alone: the `bootsel` console command re-enters the bootloader, so the `RP2350` drive comes back without touching the board. **USB-BOOT** (hold while connecting USB-C, or short the jumper) is only needed to recover a board whose console is unreachable.

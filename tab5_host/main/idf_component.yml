@@ -1,0 +1,15 @@
+dependencies:
+  idf: ">=5.5"
+  lvgl/lvgl: "~9.3.0"                       # Same 9.3 line as the RP2350 UIs.
+  espressif/esp_lvgl_port: "^2.7"
+  espressif/esp_lcd_ili9881c: "^1.0"        # First-revision panels.
+  espressif/esp_lcd_st7123: "^1.0"          # 2025-10 panels. ST7121 is vendored from M5's demo.
+  espressif/esp_lcd_touch_gt911: "^1.2"
+  espressif/esp_lcd_touch_st7123: "^1.0"
+  espressif/esp_codec_dev: "~1.5.0"         # ES7210 microphones and ES8388 output.
+  espressif/esp_tinyusb: "^2.0"             # USB-C as a device: CDC console and USB-MIDI.
+  espressif/usb_host_cdc_acm: "^2.0"        # PHOTON console over USB-A (PHOTON Host app).
+  # Bluetooth LE MIDI through the stock C6, whose image is hosted 1.4.1 and fixes the host's line. 1.4.7 is the
+  # last 1.x: same wire headers as 1.4.1. esp_wifi_remote only because hosted 1.x's Kconfig and headers need it.
+  espressif/esp_hosted: "==1.4.7"
+  espressif/esp_wifi_remote: "==0.15.3"

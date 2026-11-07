@@ -1,0 +1,8 @@
+build*/
+managed_components/
+sdkconfig
+sdkconfig.old
+dependencies.lock.bak
+.DS_Store
+# The repository ignores *.csv; the build needs this one.
+!partitions.csv

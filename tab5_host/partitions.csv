@@ -1,0 +1,8 @@
+# Another app's settings blob with its 1000 slot names is about 21 KB, and NVS must hold the old and
+# new copies together while it saves. 128 KB leaves room for that and for wear levelling.
+# Name,   Type, SubType,  Offset,    Size
+phy_init, data, phy,      0x9000,    0x1000
+factory,  app,  factory,  0x10000,   0x800000
+nvs,      data, nvs,      0x810000,  0x20000
+coredump, data, coredump, 0x830000,  0x100000
+storage,  data, fat,      0x930000,  0x6D0000
